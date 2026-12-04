@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 1: 小数乘法</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 1, title: "一 小数乘法", minutes: 10, language: 'zh' };
+
+const text = (p, str, x, y, t0, { size = 28, fill = COL.chalk, anchor = 'start', weight = 500 } = {}) => {
+  const e = T(p, str, { x, y, size, fill, anchor, weight, o: 0 }); show(e, t0); return e;
+};
+const figImg = (p, file, x, y, w, h, t0) => {
+  const e = mk('image', { href: 'img/' + file, x, y, width: w, height: h, preserveAspectRatio: 'xMidYMid meet' }, p);
+  show(e, t0); return e;
+};
+// vertical calc: digits appear one by one, product below a rule
+const vcalc = (p, top, bottom, prod, t0, { size = 40, decProd = -1, colTop = COL.chalk, colProd = COL.good } = {}) => {
+  const colW = size * 1.1;
+  const tChars = top.replace(/\s/g, '').split('');
+  const bChars = bottom.replace(/\s/g, '').split('');
+  const pChars = prod.replace(/\s/g, '').split('');
+  const n = Math.max(tChars.length, bChars.length, pChars.length);
+  const x0 = 800 - n * colW / 2;
+  const yTop = 160, yStep = size + 30;
+  const drawRow = (chars, y, base, fill, weight, decIdx) => {
+    chars.forEach((ch, ci) => {
+      if (ch === ' ' || ch === '×' && false) return;
+      const cx = x0 + (n - 1 - ci) * colW + colW / 2;
+      const isDec = ci === decIdx;
+      text(p, ch, cx, y, base + ci * .15, { size, fill: isDec ? COL.accent2 : fill, anchor: 'middle', weight });
+    });
+  };
+  drawRow(tChars, yTop, t0, colTop, 500);
+  drawRow(bChars, yTop + yStep, t0 + .8, colTop, 500);
+  const rule = mk('rect', { x: x0 - colW * .8, y: yTop + yStep + size * .55, width: n * colW + colW * 1.6, height: 3, fill: COL.chalk }, p);
+  show(rule, t0 + 1.6);
+  drawRow(pChars, yTop + yStep * 2 + size, t0 + 2.2, colProd, 700, decProd);
+};
+
+const BEATS = [
+  ['cover', '单元封面', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { o: 0, y: 24 });
+    text(g, '五年级上册数学（西师版）', 800, 240, .3, { size: 34, fill: COL.dim, anchor: 'middle' });
+    show(T(g, '一 小数乘法', { x: 800, y: 360, size: 72, weight: 700, anchor: 'middle', fill: COL.chalk }), m('title', 0));
+    text(g, '小芳家水电缴费单：水 3.45元/吨 × 8吨；电 0.52元/千瓦时 × 86千瓦时', 800, 470, m('intro', .5), { size: 26, fill: COL.task, anchor: 'middle' });
+    text(g, '演出服 1.95米布 × 41套 · 西瓜 1.6元/千克 × 4千克 · 白菜 2.2元/千克 × 3千克', 800, 530, m('intro', 1.2), { size: 24, fill: COL.dim, anchor: 'middle' });
+    tw(g, { o: 1, y: 0 }, .2, 1.1, out);
+  }],
+
+  ['q_int1', '提出问题', (m, D) => {
+    const p = panel(0);
+    figImg(p, 'fig_int1.png', 40, 150, 460, 301, .1);
+    const g = G(p, { x: 560, y: 80, o: 0 });
+    text(g, '小数乘整数', 0, 0, .3, { size: 32, weight: 700, fill: COL.task });
+    text(g, '买6千克西红柿，每千克4.2元', 0, 60, m('q1', .3), { size: 26 });
+    text(g, '需要多少元？', 0, 105, .8, { size: 26, fill: COL.accent2, weight: 700 });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['add_int1', '连加算', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { x: 200, y: 100, o: 0 });
+    text(g, '6个4.2连加：', 0, 0, .3, { size: 30, weight: 700 });
+    const parts = ['4.2', '+4.2', '+4.2', '+4.2', '+4.2', '+4.2'];
+    parts.forEach((s, i) => {
+      text(g, s, 0, 60 + i * 52, .5 + i * .35, { size: 34, fill: i === 0 ? COL.task : COL.chalk, weight: 700 });
+    });
+    text(g, '= 25.2（元）', 0, 400, 3.4, { size: 40, fill: COL.good, weight: 700 });
+    text(g, '6个相同的数连加，也可以用乘法算：4.2 × 6', 0, 480, 3.9, { size: 26, fill: COL.dim });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['angle_int1', '化成角算', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { x: 200, y: 120, o: 0 });
+    text(g, '聪明的小朋友会这样想：', 0, 0, .3, { size: 28, fill: COL.dim });
+    text(g, '4.2元 = 42角', 0, 60, m('tip', .3), { size: 34, fill: COL.task, weight: 700 });
+    text(g, '42 × 6 = 252（角）', 0, 120, .9, { size: 34, fill: COL.task, weight: 700 });
+    text(g, '252角 = 25.2元', 0, 180, 1.4, { size: 34, fill: COL.good, weight: 700 });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['vert_int1', '竖式：42×6', (m, D) => {
+    const p = panel(0);
+    text(p, '竖式这样写：', 800, 70, m('vert', .2), { size: 26, fill: COL.dim, anchor: 'middle' });
+    vcalc(p, '4 2', '× 6', '2 5 2', m('vert', .4));
+    tw(p, { o: 1 }, .2, .8);
+  }],
+
+  ['dec_int1', '点上小数点', (m, D) => {
+    const p = panel(0);
+    text(p, '42是4.2扩大10倍得到的，所以积要缩小到它的十分之一', 800, 70, m('decpoint', .2), { size: 24, fill: COL.dim, anchor: 'middle' });
+    vcalc(p, '4 2', '× 6', '2 5 . 2', m('decpoint', .4), { decProd: 3 });
+    text(p, '从252的右边起数出一位，点上小数点', 800, 460, m('decpoint', .5), { size: 26, fill: COL.accent2, anchor: 'middle', weight: 700 });
+    text(p, '4.2 × 6 = 25.2', 800, 520, m('decpoint', .9), { size: 44, fill: COL.good, anchor: 'middle', weight: 700 });
+    text(p, '买6千克西红柿，需要25.2元', 800, 590, m('decpoint', 1.3), { size: 26, fill: COL.chalk, anchor: 'middle' });
+    tw(p, { o: 1 }, .2, .8);
+  }],
+
+  ['ck_int1', 'Quick check', () => { panel(0); }, { ask: done => quiz(BAND, [
+    { id: 'm-i1', prompt: ['买9kg萝卜，每千克1.8元，应该付多少元？'], build: blanks([
+      { parts: ['9 × 1.8 = ', { box: '16.2' }, '（元）'], why: '18×9=162，因数有一位小数，16.2。', hint: '18×9=162，数出一位小数' }
+    ]) }
+  ], done) }],
+
+  ['q_candy', '提出问题', (m, D) => {
+    const p = panel(0);
+    figImg(p, 'fig_candy.png', 40, 160, 420, 259, .1);
+    const g = G(p, { x: 520, y: 100, o: 0 });
+    text(g, '每袋糖果重0.75千克', 0, 0, .3, { size: 28, weight: 700, fill: COL.task });
+    text(g, '一箱有24袋', 0, 50, .7, { size: 26 });
+    text(g, '这箱糖果重多少千克？', 0, 110, m('q1', .3), { size: 26, fill: COL.accent2, weight: 700 });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['vert_candy', '竖式：75×24', (m, D) => {
+    const p = panel(0);
+    text(p, '竖式：75 × 24，逐位相乘', 800, 70, m('vert', .2), { size: 26, fill: COL.dim, anchor: 'middle' });
+    vcalc(p, '7 5', '× 2 4', '1 8 0 0', m('vert', .4));
+    text(p, '5×4=20写0进2 · 5×2=10+2=12写2进1', 800, 470, m('vert', .8), { size: 22, fill: COL.dim, anchor: 'middle' });
+    text(p, '7×4=28+1=29写9进2 · 7×2=14+2=16', 800, 505, m('vert', 1.1), { size: 22, fill: COL.dim, anchor: 'middle' });
+    tw(p, { o: 1 }, .2, .8);
+  }],
+
+  ['dec_candy', '因数两位小数', (m, D) => {
+    const p = panel(0);
+    text(p, '因数0.75有两位小数 → 从1800右边起数出两位，点小数点', 800, 80, m('decpoint', .2), { size: 25, fill: COL.accent2, anchor: 'middle', weight: 700 });
+    vcalc(p, '0.7 5', '× 2 4', '1 8 . 0 0', m('decpoint', .4), { decProd: 3, colTop: COL.accent2 });
+    text(p, '0.75 × 24 = 18.00 = 18（kg）', 800, 470, m('decpoint', .7), { size: 36, fill: COL.good, anchor: 'middle', weight: 700 });
+    text(p, '答：这箱糖果重18kg。', 800, 540, m('decpoint', 1.1), { size: 26, fill: COL.chalk, anchor: 'middle' });
+    text(p, '议一议：因数有两位小数，积的小数点位置怎么定？', 800, 600, m('decpoint', 1.5), { size: 24, fill: COL.task, anchor: 'middle' });
+    tw(p, { o: 1 }, .2, .8);
+  }],
+
+  ['ck_candy', 'Quick check', () => { panel(0); }, { ask: done => quiz(BAND, [
+    { id: 'm-c1', prompt: ['每千克糖果售价17.5元，这箱（18kg）糖果能卖多少元？'], build: choice(
+      ['315元', '31.5元', '3150元'], 1,
+      '正确！17.5×18：175×18=3150，因数一位小数，315.0≈315元。',
+      ['17.5×18=315元，31.5元少了一位小数。', '3150元没有点小数点。']
+    )},
+    { id: 'm-c2', prompt: ['0.75×24的积是18.00。末尾的0可以去掉吗？'], build: choice(
+      ['可以，18.00=18', '不可以，必须写18.00', '看题目要求'], 0,
+      '正确！18.00和18大小相等，去掉末尾的0不影响结果。',
+      ['18.00=18，末尾0不影响大小。', '这不是强制要求，18.00就是18。']
+    )}
+  ], done) }],
+
+  ['oral_drill', '口算', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { x: 150, y: 120, o: 0 });
+    text(g, '口算', 0, 0, m('intro', .2), { size: 32, weight: 700, fill: COL.task });
+    const oral = [['3×0.5', '1.5'], ['0.7×4', '2.8'], ['2.1×3', '6.3'], ['5.2×4', '20.8'],
+                  ['1.1×8', '8.8'], ['9×0.8', '7.2'], ['1.5×2', '3'], ['0.2×5', '1']];
+    oral.forEach(([q, a], i) => {
+      const col = i % 4, row = Math.floor(i / 4);
+      const xg = G(g, { x: col * 330, y: 70 + row * 130 });
+      text(xg, q, 0, 0, .4 + i * .2, { size: 28, fill: COL.dim, weight: 700 });
+      text(xg, '= ' + a, 150, 0, .4 + i * .2 + .5, { size: 28, fill: COL.chalk, weight: 700 });
+    });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['direct_drill', '直接写得数', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { x: 120, y: 110, o: 0 });
+    text(g, '根据 38×53 = 2014', 0, 0, m('quiz', .2), { size: 30, weight: 700, fill: COL.task });
+    text(g, '因数每多一位小数，积的小数点就多往左移一位', 0, 50, m('quiz', .6), { size: 24, fill: COL.dim });
+    const items = [['3.8×53', '201.4'], ['5.3×38', '201.4'], ['0.38×53', '20.14'], ['38×0.53', '20.14'],
+                   ['53×0.038', '2.014'], ['38×0.053', '2.014']];
+    items.forEach(([q, a], i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const xg = G(g, { x: col * 620, y: 110 + row * 90 });
+      text(xg, q, 0, 0, .8 + i * .25, { size: 26, fill: COL.dim, weight: 700 });
+      text(xg, '= ' + a, 200, 0, .8 + i * .25 + .45, { size: 26, fill: COL.good, weight: 700 });
+    });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['ck_drill', 'Quick check', () => { panel(0); }, { ask: done => quiz(BAND, [
+    { id: 'm-d1', prompt: ['127×76=9652，那么 127×7.6 = ?'], build: blanks([
+      { parts: ['127×7.6 = ', { box: '965.2' }], why: '7.6比76小10倍，积也小10倍：965.2。', hint: '76→7.6 缩小10倍' }
+    ]) },
+    { id: 'm-d2', prompt: ['127×76=9652，那么 127×0.76 = ?'], build: blanks([
+      { parts: ['127×0.76 = ', { box: '96.52' }], why: '0.76比76小100倍，积小100倍：96.52。', hint: '76→0.76 缩小100倍' }
+    ]) }
+  ], done) }],
+
+  ['q_int2', '提出问题', (m, D) => {
+    const p = panel(0);
+    figImg(p, 'fig_int2.png', 40, 210, 460, 154, .1);
+    const g = G(p, { x: 560, y: 120, o: 0 });
+    text(g, '小数乘小数', 0, 0, .3, { size: 32, weight: 700, fill: COL.task });
+    text(g, '黑板长3.1米，宽1.2米', 0, 55, m('q1', .3), { size: 26 });
+    text(g, '面积是多少平方米？', 0, 100, .8, { size: 26, fill: COL.accent2, weight: 700 });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['expand_int2', '化成整数乘法', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { x: 200, y: 120, o: 0 });
+    text(g, '还是把它转化成整数乘法来计算', 0, 0, m('intro', .2), { size: 28, fill: COL.dim });
+    text(g, '3.1扩大10倍 → 31', 0, 60, .6, { size: 30, fill: COL.task, weight: 700 });
+    text(g, '1.2扩大10倍 → 12', 0, 115, 1.1, { size: 30, fill: COL.task, weight: 700 });
+    vcalc(p, '3 1', '× 1 2', '3 7 2', m('intro', .5));
+    text(g, '31 × 12 = 372', 0, 520, 3.6, { size: 32, fill: COL.chalk, weight: 700 });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['scale_int2', '积扩大100倍', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { x: 200, y: 130, o: 0 });
+    text(g, '两个因数各扩大10倍', 0, 0, .3, { size: 28, weight: 700 });
+    text(g, '积就扩大到 10 × 10 = 100 倍', 0, 55, m('rule', .3), { size: 30, fill: COL.accent2, weight: 700 });
+    text(g, '372 要缩小到它的 1/100', 0, 115, .9, { size: 28, fill: COL.dim });
+    text(g, '3.72 平方米', 0, 170, 1.4, { size: 40, fill: COL.good, weight: 700 });
+    text(g, '答：黑板的面积是3.72平方米。', 0, 250, 1.9, { size: 26, fill: COL.chalk });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['vert_int2', '竖式：3.1×1.2', (m, D) => {
+    const p = panel(0);
+    vcalc(p, '3.1', '× 1.2', '3.7 2', m('vert', .4), { decProd: 2, colTop: COL.accent2 });
+    text(p, '从积的右边起数出两位小数：3.72', 800, 470, m('vert', 1.0), { size: 26, fill: COL.accent2, anchor: 'middle', weight: 700 });
+    tw(p, { o: 1 }, .2, .8);
+  }],
+
+  ['ck_int2', 'Quick check', () => { panel(0); }, { ask: done => quiz(BAND, [
+    { id: 'm-i2', prompt: ['3.72×0.6 = ?（漆黑板，每平方米用油漆0.6kg）'], build: choice(
+      ['2.232', '22.32', '0.2232'], 0,
+      '正确！372×6=2232，因数共三位小数：2.232。',
+      ['3.72×0.6=2.232，22.32小数点没移够。', '0.2232小数点移多了。']
+    )},
+    { id: 'm-i3', prompt: ['一个因数扩大10倍，另一个不变，积怎么变？'], build: choice(
+      ['扩大10倍', '扩大100倍', '不变'], 0,
+      '正确！一个因数×10，积也×10。',
+      ['一个因数×10，积×10；两个因数各×10才×100。', '因数变了，积不可能不变。']
+    )}
+  ], done) }],
+
+  ['q_milk', '提出问题', (m, D) => {
+    const p = panel(0);
+    figImg(p, 'fig_milk.png', 40, 180, 460, 208, .1);
+    const g = G(p, { x: 560, y: 150, o: 0 });
+    text(g, '上月产奶8.35吨', 0, 0, .3, { size: 28, weight: 700, fill: COL.task });
+    text(g, '本月产奶是上月的1.8倍', 0, 50, .6, { size: 26 });
+    text(g, '本月产奶多少吨？', 0, 105, m('q1', .3), { size: 26, fill: COL.accent2, weight: 700 });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['vert_milk', '竖式：835×18', (m, D) => {
+    const p = panel(0);
+    text(p, '竖式：835 × 18', 800, 70, m('vert', .2), { size: 26, fill: COL.dim, anchor: 'middle' });
+    vcalc(p, '8 3 5', '× 1 8', '1 5 0 3 0', m('vert', .4));
+    text(p, '5×8=40写0进4 · 3×8=24+4=28写8进2 · 8×8=64+2=66写6进6', 800, 480, m('vert', .8), { size: 21, fill: COL.dim, anchor: 'middle' });
+    text(p, '5×1=5 · 3×1=3 · 8×1=8 → 835×18=15030', 800, 510, m('vert', 1.1), { size: 21, fill: COL.dim, anchor: 'middle' });
+    tw(p, { o: 1 }, .2, .8);
+  }],
+
+  ['zero_rule', '因数三位小数', (m, D) => {
+    const p = panel(0);
+    text(p, '因数8.35有两位小数，1.8有一位小数，一共三位小数', 800, 70, m('decpoint', .2), { size: 24, fill: COL.accent2, anchor: 'middle', weight: 700 });
+    vcalc(p, '8.3 5', '× 1.8', '1 5.0 3 0', m('decpoint', .4), { decProd: 3, colTop: COL.accent2 });
+    text(p, '从15030右边起数出三位，点小数点：15.030', 800, 470, m('decpoint', .6), { size: 25, fill: COL.chalk, anchor: 'middle' });
+    text(p, '当积的小数位数不够时，用0补足，再点小数点', 800, 520, m('decpoint', 1.0), { size: 24, fill: COL.task, anchor: 'middle', weight: 700 });
+    text(p, '8.35 × 1.8 = 15.03（吨）', 800, 575, m('decpoint', 1.4), { size: 34, fill: COL.good, anchor: 'middle', weight: 700 });
+    text(p, '答：本月产奶15.03吨。', 800, 630, m('decpoint', 1.8), { size: 24, fill: COL.chalk, anchor: 'middle' });
+    tw(p, { o: 1 }, .2, .8);
+  }],
+
+  ['try_milk', '试一试', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { x: 200, y: 150, o: 0 });
+    text(g, '试一试：0.25 × 0.14', 0, 0, m('try', .3), { size: 30, weight: 700, fill: COL.task });
+    vcalc(p, '0.2 5', '× 0.1 4', '0.0 3 5 0', m('try', .5), { decProd: 4, colTop: COL.accent2 });
+    text(g, '两位小数乘两位小数，积是四位小数', 0, 470, 1.6, { size: 26, fill: COL.dim });
+    text(g, '中间用0补足：0.0350 = 0.035', 0, 520, 2.1, { size: 28, fill: COL.good, weight: 700 });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['ck_milk', 'Quick check', () => { panel(0); }, { ask: done => quiz(BAND, [
+    { id: 'm-m1', prompt: ['计算小数乘法，最后一步要做什么？'], build: choice(
+      ['看因数一共有几位小数，从积右边起数出几位点上小数点', '把积乘2', '把因数约分'], 0,
+      '正确！小数点位置由因数的小数位数决定。',
+      ['先按整数乘法算积，再数因数的小数位数定小数点。', '约分是分数的方法，不是小数乘法。']
+    )},
+    { id: 'm-m2', prompt: ['0.25×0.14的积是0.035，它有几位小数？'], build: choice(
+      ['三位', '四位', '两位'], 0,
+      '正确！0.035写作0.0350时是四位，化简后是三位。',
+      ['0.035末尾的0去掉了，实际是三位小数。', '两位小数是0.25和0.14各自的小数位数。']
+    )}
+  ], done) }],
+
+  ['est_meat', '估算：买肉', (m, D) => {
+    const p = panel(0);
+    figImg(p, 'fig_meat.png', 40, 90, 400, 217, .1);
+    const g = G(p, { x: 480, y: 100, o: 0 });
+    text(g, '买肉：24.9元/千克，这块肉重1.9千克', 0, 0, .3, { size: 25 });
+    text(g, '带了50元，够吗？', 0, 45, .6, { size: 25, fill: COL.accent2, weight: 700 });
+    text(g, '估算时，把24.9看作25，1.9看作2', 0, 105, m('intro', .3), { size: 24, fill: COL.task, weight: 700 });
+    text(g, '25 × 2 = 50（元）', 0, 160, .9, { size: 32, fill: COL.good, weight: 700 });
+    text(g, '答：带50元够了。', 0, 215, 1.4, { size: 24, fill: COL.chalk });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['est_giraffe', '估算：长颈鹿', (m, D) => {
+    const p = panel(0);
+    figImg(p, 'fig_giraffe.png', 40, 90, 400, 195, .1);
+    const g = G(p, { x: 480, y: 100, o: 0 });
+    text(g, '长颈鹿有多高？', 0, 0, .3, { size: 28, weight: 700, fill: COL.task });
+    text(g, '小狗高0.7米，长颈鹿是小狗的2倍、梅花鹿的3.5倍', 0, 50, .6, { size: 23 });
+    text(g, '0.7 × 2 = 1.4（米）', 0, 110, 1.1, { size: 28, fill: COL.task, weight: 700 });
+    text(g, '1.4 × 3.5 = 4.9（米）', 0, 165, 1.6, { size: 28, fill: COL.good, weight: 700 });
+    text(g, '答：长颈鹿的高为4.9米。', 0, 220, 2.1, { size: 24, fill: COL.chalk });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['q_approx', '提出问题', (m, D) => {
+    const p = panel(0);
+    figImg(p, 'fig_approx.png', 40, 170, 440, 213, .1);
+    const g = G(p, { x: 540, y: 140, o: 0 });
+    text(g, '积的近似值', 0, 0, .3, { size: 30, weight: 700, fill: COL.task });
+    text(g, '奶奶家这个月用水8.5吨', 0, 50, m('q1', .3), { size: 25 });
+    text(g, '每吨水3.45元', 0, 95, .7, { size: 25 });
+    text(g, '应缴水费多少元？', 0, 140, 1.2, { size: 25, fill: COL.accent2, weight: 700 });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['vert_approx', '竖式：345×85', (m, D) => {
+    const p = panel(0);
+    text(p, '竖式：345 × 85', 800, 70, m('vert', .2), { size: 26, fill: COL.dim, anchor: 'middle' });
+    vcalc(p, '3 4 5', '× 8 5', '2 9 3 2 5', m('vert', .4));
+    text(p, '5×5=25写5进2 · 4×5=20+2=22写2进2 · 3×5=15+2=17写7进1', 800, 480, m('vert', .8), { size: 21, fill: COL.dim, anchor: 'middle' });
+    text(p, '5×8=40 · 4×8=32+4=36 · 3×8=24+3=27 → 345×85=29325', 800, 510, m('vert', 1.1), { size: 21, fill: COL.dim, anchor: 'middle' });
+    tw(p, { o: 1 }, .2, .8);
+  }],
+
+  ['round_approx', '保留两位小数', (m, D) => {
+    const p = panel(0);
+    text(p, '因数有三位小数 → 29.325', 800, 70, m('decpoint', .2), { size: 26, fill: COL.accent2, anchor: 'middle', weight: 700 });
+    vcalc(p, '3.4 5', '× 8.5', '2 9.3 2 5', m('decpoint', .4), { decProd: 3, colTop: COL.accent2 });
+    text(p, '人民币最小的单位是"分"，一般保留两位小数', 800, 470, m('decpoint', .6), { size: 24, fill: COL.task, anchor: 'middle' });
+    text(p, '29.325 → 看千分位是5，四舍五入进位', 800, 515, m('decpoint', 1.0), { size: 25, fill: COL.chalk, anchor: 'middle' });
+    text(p, '≈ 29.33（元）', 800, 565, m('decpoint', 1.4), { size: 40, fill: COL.good, anchor: 'middle', weight: 700 });
+    text(p, '答：奶奶应缴水费29.33元。', 800, 630, m('decpoint', 1.8), { size: 24, fill: COL.chalk, anchor: 'middle' });
+    tw(p, { o: 1 }, .2, .8);
+  }],
+
+  ['ck_approx', 'Quick check', () => { panel(0); }, { ask: done => quiz(BAND, [
+    { id: 'm-a1', prompt: ['小明家用水8.7吨，应缴多少元？（3.45元/吨）'], build: blanks([
+      { parts: ['3.45×8.7 ≈ ', { box: '30.02' }, '元'], why: '345×87=30015，三位小数：30.015，保留两位：30.02。', hint: '先算345×87' }
+    ]) },
+    { id: 'm-a2', prompt: ['小红家用水5.8吨，应缴多少元？'], build: blanks([
+      { parts: ['3.45×5.8 ≈ ', { box: '20.01' }, '元'], why: '345×58=20010，三位小数：20.01。', hint: '先算345×58' }
+    ]) }
+  ], done) }],
+
+  ['q_oil', '提出问题', (m, D) => {
+    const p = panel(0);
+    figImg(p, 'fig_oil.png', 40, 160, 460, 226, .1);
+    const g = G(p, { x: 560, y: 150, o: 0 });
+    text(g, '每千克油菜籽可以榨0.47千克油', 0, 0, .3, { size: 26, weight: 700, fill: COL.task });
+    text(g, '这里有3286千克油菜籽', 0, 50, .6, { size: 26 });
+    text(g, '大约能榨多少千克油？得数保留整数', 0, 105, m('q1', .3), { size: 25, fill: COL.accent2, weight: 700 });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['calc_oil', '用计算器算', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { x: 200, y: 130, o: 0 });
+    text(g, '较大数的计算可以用计算器来算', 0, 0, m('tip', .2), { size: 26, fill: COL.dim });
+    vcalc(p, '4 7', '× 3 2 8 6', '1 5 4 4 4 2', m('tip', .4));
+    text(g, '47 × 3286 = 154442', 0, 470, 1.6, { size: 30, fill: COL.chalk, weight: 700 });
+    text(g, '因数有两位小数 → 0.47×3286 = 154.442', 0, 525, 2.1, { size: 27, fill: COL.accent2, weight: 700 });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['round_oil', '保留整数', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { x: 200, y: 130, o: 0 });
+    text(g, '保留整数：看十分位是4，舍去', 0, 0, m('rule', .2), { size: 27, fill: COL.task, weight: 700 });
+    text(g, '154.442 ≈ 154（千克）', 0, 60, .6, { size: 38, fill: COL.good, weight: 700 });
+    text(g, '答：3286千克油菜籽大约可以榨油154千克。', 0, 130, 1.1, { size: 25, fill: COL.chalk });
+    text(g, '议一议：得数应该保留几位小数？金额一般保留两位，重量保留整数，取决于实际需要。', 0, 190, 1.6, { size: 23, fill: COL.dim });
+    tw(g, { o: 1 }, .2, .8);
+  }, { ask: done => quiz(BAND, [
+    { id: 'm-o1', prompt: ['0.47×3286的积是154.442，保留整数是多少？'], build: choice(
+      ['154', '155', '154.4'], 0,
+      '正确！十分位是4，舍去：154。',
+      ['154.442保留整数看十分位，是4要舍去。', '154.4是保留一位小数。']
+    )},
+    { id: 'm-o2', prompt: ['0.809×5.7 = ?（保留两位小数）'], build: choice(
+      ['4.61', '46.13', '4.16'], 0,
+      '正确！809×57=46113，三位小数：4.6113≈4.61。',
+      ['809×57=46113，因数共三位小数：4.6113≈4.61。', '46.13是小数点没移够的结果。']
+    )}
+  ], done) }],
+
+  ['q_gas', '提出问题', (m, D) => {
+    const p = panel(0);
+    figImg(p, 'fig_gas.png', 40, 140, 460, 278, .1);
+    const g = G(p, { x: 560, y: 170, o: 0 });
+    text(g, '问题解决：小华家7月份天然气', 0, 0, .3, { size: 28, weight: 700, fill: COL.task });
+    text(g, '上月读数 478立方米', 0, 50, .6, { size: 24 });
+    text(g, '本月读数 506立方米', 0, 90, 1.0, { size: 24 });
+    text(g, '单价 1.7元/立方米', 0, 130, 1.4, { size: 24 });
+    text(g, '应缴多少元？', 0, 175, m('q1', .3), { size: 25, fill: COL.accent2, weight: 700 });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['step_gas', '先算用量再算钱', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { x: 150, y: 110, o: 0 });
+    text(g, '要先算实际用量', 0, 0, .3, { size: 28, weight: 700, fill: COL.task });
+    text(g, '用本月读数 − 上月读数', 0, 50, .6, { size: 24, fill: COL.dim });
+    text(g, '506 − 478 = 28（立方米）', 0, 105, 1.1, { size: 32, fill: COL.task, weight: 700 });
+    text(g, '再算应缴天然气费', 0, 175, 1.6, { size: 28, weight: 700, fill: COL.task });
+    text(g, '17 × 28 = 476 → 1.7 × 28 = 47.6（元）', 0, 230, 2.2, { size: 30, fill: COL.good, weight: 700 });
+    text(g, '答：7月份应缴天然气费47.6元。', 0, 300, 2.7, { size: 25, fill: COL.chalk });
+    text(g, '电费、水费都可以用这样的方法计算。', 0, 350, 3.2, { size: 22, fill: COL.dim });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['q_taxi', '提出问题', (m, D) => {
+    const p = panel(0);
+    figImg(p, 'fig_taxi.png', 40, 120, 440, 290, .1);
+    const g = G(p, { x: 540, y: 170, o: 0 });
+    text(g, '出租车计费', 0, 0, .3, { size: 30, weight: 700, fill: COL.task });
+    text(g, '起步价8元', 0, 50, .6, { size: 25 });
+    text(g, '2千米以后按每千米1.8元计费', 0, 90, 1.0, { size: 25 });
+    text(g, '要去6千米远的地方，至少需要多少元？', 0, 140, m('q1', .3), { size: 25, fill: COL.accent2, weight: 700 });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['step_taxi', '三步算', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { x: 150, y: 100, o: 0 });
+    text(g, '这样想：起步价 + 以1.8元计价路程的出租车费', 0, 0, m('tip', .2), { size: 25, fill: COL.dim });
+    text(g, '（1）以1.8元计价的路程', 0, 60, .6, { size: 27, weight: 700, fill: COL.task });
+    text(g, '6 − 2 = 4（km）', 0, 105, 1.0, { size: 30, fill: COL.chalk, weight: 700 });
+    text(g, '（2）4km的出租车费', 0, 170, 1.5, { size: 27, weight: 700, fill: COL.task });
+    text(g, '1.8 × 4 = 7.2（元）', 0, 215, 1.9, { size: 30, fill: COL.chalk, weight: 700 });
+    text(g, '（3）至少需要', 0, 280, 2.4, { size: 27, weight: 700, fill: COL.task });
+    text(g, '8 + 7.2 = 15.2（元）', 0, 325, 2.8, { size: 34, fill: COL.good, weight: 700 });
+    text(g, '答：至少需要15.2元出租车费。', 0, 400, 3.3, { size: 25, fill: COL.chalk });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['story', '你知道吗：小数点惹的祸', (m, D) => {
+    const p = panel(0);
+    figImg(p, 'fig_story1.png', 40, 110, 300, 227, .1);
+    figImg(p, 'fig_story2.png', 380, 110, 300, 288, .1);
+    const g = G(p, { x: 40, y: 440, o: 0 });
+    text(g, '小数点惹的"祸"', 0, 0, .3, { size: 30, weight: 700, fill: COL.task });
+    text(g, '小数点虽小，在学习和生活中可不能轻视哦！', 0, 42, .5, { size: 24, fill: COL.accent2, weight: 700 });
+    text(g, '1967年，苏联"联盟1号"宇宙飞船在返回大气层时意外坠毁。', 0, 95, m('story', .6), { size: 22 });
+    text(g, '宇航员科马洛夫叮嘱女儿："学习时，要认真对待每一个小数点……"', 0, 122, m('story', 1.0), { size: 22, fill: COL.task });
+    text(g, '原来坠毁的原因，是工作人员在检查时忽略了一个小数点。', 0, 149, m('story', 1.4), { size: 22, fill: COL.good });
+    text(g, '英国男子汤姆·布迪罕网购了1双14.50号拖鞋，几天后收到了"巨无霸"拖鞋。', 0, 195, m('story2', 1.2), { size: 22 });
+    text(g, '原来，制造公司漏看了小数点，把14.50号的鞋制成了1450号。', 0, 222, m('story2', 1.6), { size: 22, fill: COL.good });
+    text(g, '在网络上搜索其他小数点惹的"祸"，给同学们讲讲你找到的资料。', 0, 262, m('tip', 2.0), { size: 22, fill: COL.task });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['summary', '单元总结', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { x: 200, y: 60, o: 0 });
+    text(g, '小数乘法与整数乘法：相同与不同', 0, 0, .3, { size: 30, weight: 700 });
+    text(g, '相同：计算方法——先按整数乘法算出积', 0, 70, 1.0, { size: 26, fill: COL.chalk });
+    text(g, '不同：小数乘法还要看因数中一共有几位小数', 0, 115, 1.5, { size: 26, fill: COL.task, weight: 700 });
+    text(g, '从积的右边起数出几位，点上小数点；位数不够时用0补足', 0, 160, 2.0, { size: 24, fill: COL.accent2 });
+    text(g, '实际问题：金额一般保留两位小数，重量保留整数', 0, 210, 2.5, { size: 24, fill: COL.good });
+    text(g, '来，算一道：2.73 × 2.5', 0, 270, 3.0, { size: 26, fill: COL.task, weight: 700 });
+    vcalc(p, '2.7 3', '× 2.5', '6.8 2 5', m('summary', .5), { decProd: 2, colTop: COL.accent2 });
+    text(g, '五年级上册数学第一单元：小数乘法，就学到这里。', 0, 480, m('summary', 1.4), { size: 26, fill: COL.dim });
+    tw(g, { o: 1 }, .2, .8);
+  }]
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>
