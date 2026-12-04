@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 1: What's he like?</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 1, title: "Unit 1: What's he like?", minutes: 8, language: 'zh' };
+
+const text = (p, str, x, y, t0, { size = 28, fill = COL.chalk, anchor = 'start', weight = 500 } = {}) => {
+  const e = T(p, str, { x, y, size, fill, anchor, weight, o: 0 }); show(e, t0); return e;
+};
+const pageImg = (p, file, x, y, w, h, t0) => {
+  const e = mk('image', { href: 'img/' + file, x, y, width: w, height: h, preserveAspectRatio: 'xMidYMid meet' }, p);
+  show(e, t0); return e;
+};
+
+const BEATS = [
+  ['cover', '封面', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { o: 0, y: 24 });
+    T(g, '五年级英语上册（PEP）', { x: 800, y: 280, size: 36, fill: COL.dim, anchor: 'middle' });
+    show(T(g, "Unit 1: What's he like?", { x: 800, y: 400, size: 64, weight: 700, anchor: 'middle', fill: COL.chalk }), m('title', 0));
+    show(T(g, '他是什么样的人？', { x: 800, y: 500, size: 40, fill: COL.task, anchor: 'middle' }), m('title', .5));
+    tw(g, { o: 1, y: 0 }, .2, 1.1, out);
+  }],
+
+  ['intro', '致同学', (m, D) => {
+    const p = panel(0);
+    pageImg(p, 'page_0002.png', 40, 60, 480, 680, .1);
+    const g = G(p, { x: 560, y: 80, o: 0 });
+    text(g, '亲爱的同学们，你们好！', 0, 0, .3, { size: 30, weight: 700 });
+    text(g, '在这本书里，你们将认识两个新朋友：', 0, 50, .8);
+    text(g, 'Oliver — 来自澳大利亚的腼腆男孩', 0, 110, 1.3, { fill: COL.task });
+    text(g, 'Robin — 一个智能机器人', 0, 160, 1.8, { fill: COL.task });
+    text(g, '你们会学到很多有趣的英语知识。', 0, 230, m('friends', .3));
+    text(g, '让我们一起开始这段旅程吧！', 0, 290, 2.8, { fill: COL.good });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['contents', '目录', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { x: 200, y: 60, o: 0 });
+    T(g, 'CONTENTS', { x: 0, y: 0, size: 40, fill: COL.dim, weight: 700 });
+    const units = [
+      ['Unit 1', "What's he like?"],
+      ['Unit 2', 'My week'],
+      ['Unit 3', 'What would you like?'],
+      ['Unit 4', 'What can you do?'],
+      ['Unit 5', 'There is a big bed'],
+      ['Unit 6', 'In a nature park']
+    ];
+    units.forEach(([n, t], i) => {
+      const ug = G(g, { x: 0, y: 70 + i * 55 });
+      T(ug, n, { x: 0, y: 0, size: 26, fill: i === 0 ? COL.task : COL.chalk, weight: i === 0 ? 700 : 500 });
+      show(T(ug, t, { x: 180, y: 0, size: 26, fill: i === 0 ? COL.chalk : COL.dim, o: 0 }), i === 0 ? m('unit1', .3) : .5 + i * .1);
+    });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['characters', '认识人物', (m, D) => {
+    const p = panel(0);
+    pageImg(p, 'page_0004.png', 40, 60, 480, 680, .1);
+    const g = G(p, { x: 560, y: 60, o: 0 });
+    text(g, '让我们认识书中的同学们：', 0, 0, .3, { size: 28, weight: 700 });
+    const chars = [
+      ['Wu Binbin', '很聪明，也很礼貌', COL.task],
+      ['Amy', '很安静，非常努力', COL.good],
+      ['Oliver', '来自澳大利亚的新朋友', COL.task],
+      ['Sarah'], ['Mike'], ['Chen Jie'], ['John']
+    ];
+    chars.forEach((c, i) => {
+      const cg = G(g, { x: 0, y: 50 + i * 65 });
+      show(T(cg, c[0], { x: 0, y: 0, size: 24, fill: c[2] || COL.dim, weight: 700, o: 0 }), i < 3 ? m(['amy','binbin','oliver'][i], .3) : .5 + i * .3);
+      if (c[1]) show(T(cg, c[1], { x: 0, y: 30, size: 20, fill: COL.dim, o: 0 }), i < 3 ? m(['amy','binbin','oliver'][i], .6) : .8 + i * .3);
+    });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['dialogue1', '新老师们', (m, D) => {
+    const p = panel(0);
+    pageImg(p, 'page_0005.png', 40, 60, 480, 680, .1);
+    const g = G(p, { x: 560, y: 60, o: 0 });
+    text(g, '我们有了新老师！', 0, 0, .3, { size: 30, weight: 700 });
+    text(g, 'Ms Wang — 新语文老师', 0, 55, .8, { fill: COL.task, size: 24 });
+    text(g, '新体育老师 — 优秀的足球运动员', 0, 95, m('football', .3), { fill: COL.task, size: 24 });
+    text(g, "What's he like?", 0, 160, 1.8, { size: 32, fill: COL.task, weight: 700 });
+    text(g, '他是什么样的人？', 0, 210, 2.3, { size: 28, fill: COL.dim });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['dialogue2', 'Young老师', (m, D) => {
+    const p = panel(0);
+    pageImg(p, 'page_0006.png', 40, 60, 480, 680, .1);
+    const g = G(p, { x: 560, y: 50, o: 0 });
+    const lines = [
+      ['Wu Binbin:', '你认识Young老师吗？', .3],
+      ['Oliver:', '不认识。他是谁？', .8],
+      ['Wu Binbin:', '他是我们的音乐老师。', m('music', .3)],
+      ['Oliver:', '他年轻吗？', 1.8],
+      ['Wu Binbin:', '不，他不年轻。他年纪大了。', m('old', .3)],
+      ['Oliver:', '他有趣吗？', 2.8],
+      ['Wu Binbin:', '是的，他很幽默！', m('funny', .3), COL.good]
+    ];
+    lines.forEach(([sp, txt, t0, color], i) => {
+      const lg = G(g, { x: 0, y: i * 45 });
+      text(lg, sp, 0, 0, t0, { size: 20, fill: COL.dim, weight: 700 });
+      text(lg, txt, 90, 0, t0 + .1, { size: 22, fill: color || COL.chalk });
+    });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['trytalk', "Let's try & talk", (m, D) => {
+    const p = panel(0);
+    pageImg(p, 'page_0007.png', 40, 60, 480, 680, .1);
+    const g = G(p, { x: 560, y: 50, o: 0 });
+    text(g, "Let's try", 0, 0, .3, { size: 28, weight: 700, fill: COL.task });
+    text(g, 'Zhang Peng: 这是我的新老师。', 0, 45, .8, { size: 22 });
+    text(g, 'Oliver: 他年轻吗？', 0, 80, 1.3, { size: 22 });
+    text(g, 'Zhang Peng: 不，他不年轻。他年纪大了。', 0, 115, 1.8, { size: 22 });
+    text(g, 'Oliver: 他有趣吗？', 0, 150, 2.3, { size: 22 });
+    text(g, 'Zhang Peng: 是的，他很幽默。', 0, 185, 2.8, { size: 22, fill: COL.good });
+    text(g, "Let's talk", 0, 250, m('talk', .3), { size: 28, weight: 700, fill: COL.task });
+    text(g, '用 What\'s he like? 问一问身边的人。', 0, 295, 3.8, { size: 22, fill: COL.dim });
+    tw(g, { o: 1 }, .2, .8);
+  }, { ask: done => quiz(BAND, [
+    { id: 'c-try1', prompt: ["What's he like? 用英语问一个人是什么样的人。选一个正确的回答："], build: choice(
+      ['He is a teacher.', 'He is young and funny.', 'He is strict.'], 1,
+      '正确！What\'s he like? 问的是一个人的外貌和性格，不是问职业。',
+      ["What's he like? 问的是性格和外貌，不是问职业。这是 He is a teacher.", "What's he like? 问的是性格和外貌，不是问年龄。这是 He is strict."]
+    )},
+    { id: 'c-try2', prompt: ['Zhang Peng 说 Young 老师 "年纪大了" 用英语怎么说？'], build: choice(
+      ['He is old.', 'He is young.', 'He is funny.'], 0,
+      '正确！old 表示"年纪大的"。',
+      ['old 是"年纪大的"，不是"年轻的"。young 才是"年轻的"。', 'old 是"年纪大的"，不是"有趣的"。funny 才是"有趣的"。']
+    )}
+  ], done, 'Quick check') }],
+
+  ['teachers', '老师词汇', (m, D) => {
+    const p = panel(0);
+    pageImg(p, 'page_0008.png', 40, 60, 480, 680, .1);
+    const g = G(p, { x: 560, y: 50, o: 0 });
+    text(g, '描述老师的词汇：', 0, 0, .3, { size: 28, weight: 700 });
+    const teachers = [
+      ['Mr Young', 'music teacher', '音乐老师', COL.task],
+      ['Mrs Smith', 'head teacher', '校长', COL.task],
+      ['Mr Jones', 'art teacher', '美术老师', COL.good],
+      ['Miss White', 'English teacher', '英语老师', COL.good],
+      ['Miss Green', 'science teacher', '科学老师', COL.good],
+      ['Mr Li', 'maths teacher', '数学老师', COL.good]
+    ];
+    teachers.forEach(([en, enSub, cn, color], i) => {
+      const tg = G(g, { x: 0, y: 45 + i * 60 });
+      show(T(tg, en, { x: 0, y: 0, size: 24, fill: color, weight: 700, o: 0 }), i === 0 ? m('art', .5) : i === 1 ? m('head', .8) : .5 + i * .4);
+      show(T(tg, enSub, { x: 0, y: 30, size: 20, fill: COL.dim, o: 0 }), i === 0 ? m('art', .7) : i === 1 ? m('head', 1.0) : .7 + i * .4);
+      show(T(tg, cn, { x: 160, y: 15, size: 20, fill: COL.dim, o: 0 }), i === 0 ? m('art', .7) : i === 1 ? m('head', 1.0) : .7 + i * .4);
+    });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['spell', "Let's spell", (m, D) => {
+    const p = panel(0);
+    pageImg(p, 'page_0009.png', 40, 60, 480, 680, .1);
+    const g = G(p, { x: 560, y: 50, o: 0 });
+    text(g, "Let's spell 拼读", 0, 0, m('spell', .2), { size: 28, weight: 700, fill: COL.task });
+    text(g, '听一听，标号并说一说', 0, 45, .8, { size: 22, fill: COL.dim });
+    const words = ['baby', 'happy', 'windy', 'sunny', 'sorry', 'candy', 'many', 'family', 'party'];
+    words.forEach((w, i) => {
+      show(T(g, w, { x: 0, y: 90 + i * 42, size: 24, fill: COL.task, o: 0 }), m('spell', .5 + i * .3));
+    });
+    text(g, '注意字母 a 的发音', 0, 480, m('chant', .3), { size: 22, fill: COL.dim });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['chenjie', 'Chen Jie对话', (m, D) => {
+    const p = panel(0);
+    pageImg(p, 'page_0010.png', 40, 60, 480, 680, .1);
+    const g = G(p, { x: 560, y: 50, o: 0 });
+    const lines = [
+      ['Chen Jie:', '嘿，王老师将成为我们的新语文老师。', .3, COL.chalk],
+      ['John:', '真的吗？她是什么样的人？', .8, COL.chalk],
+      ['Chen Jie:', '她很和蔼。', m('kind', .3), COL.chalk],
+      ['John:', '她严厉吗？', 1.8, COL.chalk],
+      ['Chen Jie:', '有时候是的。', 2.3, COL.chalk],
+      ['John:', '你认识她吗？', 2.8, COL.chalk],
+      ['Chen Jie:', '认识。她是我妈妈！', m('mama', .3), COL.good]
+    ];
+    lines.forEach(([sp, txt, t0, color], i) => {
+      const lg = G(g, { x: 0, y: i * 42 });
+      text(lg, sp, 0, 0, t0, { size: 20, fill: COL.dim, weight: 700 });
+      text(lg, txt, 90, 0, t0 + .1, { size: 22, fill: color });
+    });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['words2', '性格形容词', (m, D) => {
+    const p = panel(0);
+    pageImg(p, 'page_0011.png', 40, 60, 480, 680, .1);
+    const g = G(p, { x: 560, y: 50, o: 0 });
+    text(g, '描述性格的词汇：', 0, 0, m('words', .2), { size: 28, weight: 700 });
+    const words = [
+      ['polite', '有礼貌的', COL.task],
+      ['helpful', '乐于助人的', COL.good],
+      ['shy', '害羞的', COL.task],
+      ['clever', '聪明的', COL.good],
+      ['hard-working', '努力的', COL.task]
+    ];
+    words.forEach(([en, cn, color], i) => {
+      const wg = G(g, { x: 0, y: 45 + i * 55 });
+      show(T(wg, en, { x: 0, y: 0, size: 26, fill: color, weight: 700, o: 0 }), i === 0 ? m('words', .5) : .5 + i * .4);
+      text(wg, cn, 0, 30, .7 + i * .4, { size: 20, fill: COL.dim });
+    });
+    text(g, "What's Wu Binbin like?", 0, 350, 3.0, { size: 24, fill: COL.task });
+    text(g, "He's hard-working. He is polite.", 0, 390, 3.5, { size: 22, fill: COL.chalk });
+    tw(g, { o: 1 }, .2, .8);
+  }, { ask: done => quiz(BAND, [
+    { id: 'c-w1', prompt: ['polite 用中文是什么意思？'], build: choice(
+      ['有礼貌的', '害羞的', '聪明的'], 0,
+      '正确！polite 意思是"有礼貌的"。',
+      ['polite 是"有礼貌的"，不是"害羞的"。shy 才是"害羞的"。', 'polite 是"有礼貌的"，不是"聪明的"。clever 才是"聪明的"。']
+    )},
+    { id: 'c-w2', prompt: ['"他很努力，也很礼貌" 用英语怎么说？'], build: choice(
+      ['He is hard-working and polite.', 'He is shy and clever.', 'He is helpful and kind.'], 0,
+      '正确！hard-working 是"努力的"，polite 是"有礼貌的"。',
+      ['hard-working 是"努力的"，不是"害羞的"。shy 才是"害羞的"。', 'polite 是"有礼貌的"，不是"乐于助人的"。helpful 才是"乐于助人的"。']
+    )}
+  ], done, 'Quick check') }],
+
+  ['robin', '认识Robin', (m, D) => {
+    const p = panel(0);
+    pageImg(p, 'page_0012.png', 40, 60, 480, 680, .1);
+    const g = G(p, { x: 560, y: 50, o: 0 });
+    text(g, 'I have a robot!', 0, 0, m('robot', .2), { size: 28, weight: 700, fill: COL.good });
+    text(g, 'His name is Robin. My grandpa made him.', 0, 40, .8, { size: 22 });
+    text(g, 'Robin is short but strong.', 0, 75, 1.3, { size: 22 });
+    text(g, 'He is really clever.', 0, 110, 1.8, { size: 22 });
+    text(g, 'He can speak Chinese and English.', 0, 145, 2.3, { size: 22 });
+    text(g, 'He is strict, too.', 0, 180, m('strict', .3), { size: 22 });
+    text(g, 'He is hard-working. He is very helpful at home.', 0, 215, 3.3, { size: 22, fill: COL.good });
+    text(g, 'Meet Robin!', 0, 280, 3.8, { size: 26, weight: 700, fill: COL.task });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['grammar', 'be动词', (m, D) => {
+    const p = panel(0);
+    pageImg(p, 'page_0013.png', 40, 60, 480, 680, .1);
+    const g = G(p, { x: 560, y: 50, o: 0 });
+    text(g, 'be动词的用法', 0, 0, m('be', .2), { size: 28, weight: 700 });
+    const table = [
+      ['I', 'am', COL.task],
+      ['you, we, they', 'are', COL.task],
+      ['it, he, she', 'is', COL.task]
+    ];
+    table.forEach(([subj, verb, color], i) => {
+      const tg = G(g, { x: 0, y: 45 + i * 50 });
+      text(tg, subj, 0, 0, .5 + i * .4, { size: 24, fill: COL.dim, weight: 700 });
+      text(tg, verb, 200, 0, .5 + i * .4, { size: 28, fill: color, weight: 700 });
+    });
+    text(g, 'I am helpful!', 0, 220, m('helpful', .3), { size: 24, fill: COL.task });
+    text(g, 'He is funny.', 0, 255, 2.3, { size: 24, fill: COL.task });
+    text(g, 'She is kind.', 0, 290, 2.6, { size: 24, fill: COL.task });
+    text(g, 'It is small.', 0, 325, 2.9, { size: 24, fill: COL.good });
+    text(g, 'They are old. We are strong!', 0, 360, 3.2, { size: 24, fill: COL.good });
+    tw(g, { o: 1 }, .2, .8);
+  }, { ask: done => quiz(BAND, [
+    { id: 'c-b1', prompt: ['填空：I _____ helpful!'], build: blanks([{ parts: ['I ', { box: 'am' }, ' helpful!'], why: 'I 后面用 am。', hint: 'I am...' }]) },
+    { id: 'c-b2', prompt: ['填空：They _____ old.'], build: blanks([{ parts: ['They ', { box: 'are' }, ' old.'], why: 'They 后面用 are。', hint: 'They are...' }]) },
+    { id: 'c-b3', prompt: ['填空：She _____ kind.'], build: blanks([{ parts: ['She ', { box: 'is' }, ' kind.'], why: 'She 后面用 is。', hint: 'She is...' }]) }
+  ], done, 'Quick check') }],
+
+  ['story', '故事时间', (m, D) => {
+    const p = panel(0);
+    pageImg(p, 'page_0014.png', 40, 60, 480, 680, .1);
+    const g = G(p, { x: 560, y: 50, o: 0 });
+    text(g, 'Story time 故事时间', 0, 0, .3, { size: 28, weight: 700, fill: COL.task });
+    const lines = [
+      ['Zip:', '我们的新体育老师今天来！', .3],
+      ['Zoom:', '真的吗？他是什么样的人？', .8],
+      ['Rabbit:', '我可以加入你们吗？', 1.3],
+      ['Zoom:', '你很瘦也很矮。你会踢足球吗？', m('football', .3)],
+      ['Rabbit:', '当然。让我展示给你看。', 2.3],
+      ['', 'Rabbit scores ten goals.', 2.8, COL.good],
+      ['', '十比三！我们赢了！', 3.3, COL.good]
+    ];
+    lines.forEach(([sp, txt, t0, color], i) => {
+      const lg = G(g, { x: 0, y: i * 42 });
+      if (sp) text(lg, sp, 0, 0, t0, { size: 20, fill: COL.dim, weight: 700 });
+      text(lg, txt, sp ? 90 : 0, 0, t0 + .1, { size: 22, fill: color || COL.chalk });
+    });
+    tw(g, { o: 1 }, .2, .8);
+  }],
+
+  ['summary', '单元总结', (m, D) => {
+    const p = panel(0);
+    const g = G(p, { x: 200, y: 60, o: 0 });
+    text(g, '今天我们学习了', 0, 0, .3, { size: 36, weight: 700 });
+    text(g, "What's he like?", 0, 60, m('what', .3), { size: 40, fill: COL.task, weight: 700 });
+    text(g, '用英语描述一个人的外貌和性格', 0, 130, 1.3, { size: 28, fill: COL.dim });
+    text(g, '形容词：', 0, 210, 1.8, { size: 26, fill: COL.chalk });
+    const words = ['polite', 'helpful', 'shy', 'clever', 'hard-working', 'kind', 'strict', 'quiet', 'funny'];
+    words.forEach((w, i) => {
+      text(g, w, (i % 3) * 280, 260 + Math.floor(i / 3) * 45, 2.2 + i * .2, { size: 24, fill: COL.task, weight: 600 });
+    });
+    text(g, '下次我们继续学习第二单元。', 0, 460, 5.0, { size: 26, fill: COL.dim });
+    tw(g, { o: 1 }, .2, .8);
+  }]
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>
